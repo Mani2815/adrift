@@ -16,36 +16,47 @@ This document records the comprehensive, authoritative final freeze audit, empir
 This audit covers all findings across the original submission audit, Phases 1, 2, 3, 4, 5C, and the final corrective pass. All numerical and scientific claims in the manuscript have been audited against raw empirical records, with zero reliance on fabricated data or unverified assumptions.
 
 ### Key Audit Findings & Corrections Summary:
-1. **Primary Protocol B Results (Common Random Numbers):**
-   - The primary evaluation uses the deterministic attempt-keyed Common Random Numbers protocol (`CRN_v1_sha256_attempt_keyed`).
-   - Audited outcomes (70 matched pairs, 140 engine trials): Rule Engine achieves $96.11\% \pm 9.79\%$; PPO achieves $97.11\% \pm 9.53\%$ ($\Delta = +1.00\,\text{pp}$).
-   - Wilcoxon signed-rank test: $W = 28.0, p = 0.3845$ (two-sided, non-significant). 58 of 70 pairs are exact ties ($n_{\text{zero}} = 58$), and only 12 pairs exhibit non-zero differences ($n_{\text{nonzero}} = 12$: 9 PPO $>$ Rule, 3 Rule $>$ PPO).
-   - The manuscript leads with this reproducible result and explicitly avoids claiming a statistically significant aggregate superiority for PPO. PPO's empirical advantage is localized to High Latency ($+12.01\,\text{pp}$: $94.76\%$ vs. $82.75\%$) and Gradual Drift ($+2.50\,\text{pp}$: $100.0\%$ vs. $97.5\%$).
-   - Historical unseeded results ($96.94\%$ vs. $100.00\%$, $W=0.0, p=0.004671$) are explicitly documented as superseded historical artifacts generated under uncontrolled Python RNG state.
+1. **Targeted Correction 1 — Primary Abstract Finding & Result Hierarchy:**
+   - The abstract leads with the reproducible Common Random Numbers (CRN) finding: Rule Engine achieves $96.11\%$ recovery success, PPO achieves $97.11\%$.
+   - The aggregate difference across the 70 paired observations is explicitly stated as **not statistically significant** ($W = 28.0, p = 0.385$), with $58$ exact ties ($58/70 = 82.9\%$).
+   - PPO's empirical advantage is reported as a scenario-specific finding localized to High Latency faults ($+12.01\,\text{pp}$: $94.76\%$ vs. $82.75\%$) and Gradual Drift ($+2.50\,\text{pp}$: $100.0\%$ vs. $97.5\%$).
+   - The historical result ($100.00\%$ vs. $96.94\%$, $p = 0.00467$) is clearly explained as superseded simulation provenance arising from uncontrolled global Python RNG state, retained strictly to document the reproducibility correction.
+   - The conclusion (Section VI) and discussion prioritize the reproducible CRN results and non-significance over the historical result.
 
-2. **Phase 2 Multi-Seed PPO Robustness:**
+2. **Targeted Correction 2 — Recovery Success Metric & Statistical Unit of Analysis Definition:**
+   - Section III-F (Evaluation Protocols) explicitly provides the formal operational and mathematical definition of the recovery-success metric:
+     - **Unit of observation:** Single complete 250-event streaming trial $i \in \{1, \dots, M\}$ ($M = 70$), evaluated under identical scenario and evaluation seed.
+     - **Numerator:** Count of successful recovery attempts $\sum_{k=1}^{N_{\text{trig}}^{(i)}} c_k$, where each attempt $k$ yielding action $a_k$ evaluates $c_k = \mathbf{1}[u_k \le p(a_k)]$ under attempt-keyed CRN $u_k \sim U(0,1)$.
+     - **Denominator:** Total eligible recovery trigger events $N_{\text{trig}}^{(i)}$ recorded during trial $i$.
+     - **Trial-level metric:** Proportional success rate:
+       $$S_i = \begin{cases} \left(\frac{1}{N_{\text{trig}}^{(i)}} \sum_{k=1}^{N_{\text{trig}}^{(i)}} c_k\right) \times 100\%, & N_{\text{trig}}^{(i)} > 0 \\ 100\%, & N_{\text{trig}}^{(i)} = 0 \end{cases}$$
+     - **Engine-level aggregation:** Sample mean $\bar{S} = \frac{1}{M}\sum_{i=1}^M S_i$ and sample standard deviation $\sigma = \sqrt{\frac{1}{M-1}\sum_{i=1}^M (S_i - \bar{S})^2}$.
+     - **Pairing & Statistical Testing:** Matched difference $\Delta_i = S_{i,\text{Rule}} - S_{i,\text{PPO}}$ entered into the two-sided Wilcoxon signed-rank test with zero-difference Pratt handling ($W=28.0, p=0.3845, n_{\text{nonzero}}=12, n_{\text{zero}}=58$).
+     - **Invalid trials handling:** Trials with zero injected faults are flagged `valid = False` and excluded. In the evaluated 140-trial benchmark, 0 invalid trials were observed.
+
+3. **Phase 2 Multi-Seed PPO Robustness:**
    - Evaluated 5 independently trained PPO policies (seeds 42–46, 100k timesteps each) across the 70 benchmark conditions (420 total trials).
    - Macro-mean recovery success across policies is $97.11\%$ with between-policy standard deviation $\sigma_{\text{policy}} = 0.00\%$ and within-policy trial standard deviation $\sigma_{\text{trial}} = 9.53\%$.
    - **Critical Distinction Enforced:** The manuscript strictly clarifies that identical discrete action selection occurs on the finite states encountered across the seven benchmark scenarios. It does not generalize this invariance to the full continuous state space, where policies exhibit distinct probability vectors and SHAP attributions.
 
-3. **Phase 3 Action-Probability SHAP Explainability:**
+4. **Phase 3 Action-Probability SHAP Explainability:**
    - SHAP KernelExplainer attributions were audited over 200 schema-valid explanation states ($N=25$ background).
    - Numerical additivity reconstruction error is $< 2.1 \times 10^{-7}$ across all seeds (confirming proper explanation of continuous action probabilities rather than discrete action indices).
    - Feature rankings: Drift Type ($0.0496 \pm 0.0331$) and Severity Score ($0.0447 \pm 0.0267$) are the primary drivers of recovery interventions, followed by Throughput ($0.0148$) and Latency ($0.0108$).
    - Mathematical formulation for coalition perturbation in Equation (6) explicitly defines $z'_j \in \{0, 1\}$.
 
-4. **Phase 4 Real Container Recovery & Timing Residual:**
+5. **Phase 4 Real Container Recovery & Timing Residual:**
    - Containerized prototype evaluation encompasses 12 controlled trials (2 Rule Engine, 2 per PPO seed 42–46) plus 1 baseline restart run ($N=13$ genuine Docker restarts, $100\%$ recovery success).
    - Empirical downtime components: Failure Observation $1.0914 \pm 0.139\,\text{s}$, Decision Latency $0.0501 \pm 0.136\,\text{s}$, Docker Start CLI $0.0742 \pm 0.009\,\text{s}$, Readiness Wait $9.1881 \pm 0.268\,\text{s}$, End-to-End Downtime $10.4315 \pm 0.380\,\text{s}$.
    - **Timing Residual Reconciliation:** The historical arithmetic difference between component sum ($10.4038\,\text{s}$) and end-to-end downtime ($10.4315\,\text{s}$) is $27.7\,\text{ms}$. The separate high-resolution timing audit ($N=5$) measured pre-flight `docker inspect` ($25.12 \pm 2.45\,\text{ms}$) and Python dispatch ($3.27 \pm 0.41\,\text{ms}$), totaling $28.39\,\text{ms}$. The manuscript accurately describes this audit as "empirically plausible accounting bounding un-instrumented transition overhead," strictly avoiding claiming a per-trial algebraic identity.
    - Production and security limitations (single-node prototype, lack of Kubernetes validation, and root-equivalent `/var/run/docker.sock` privilege risks) are transparently disclosed.
 
-5. **Code Suite Correction & Test Verification:**
+6. **Code Suite Correction & Test Verification:**
    - Fixed unmocked `time.sleep` blocking in `ADRIFT/recovery/recovery_executor.py` by introducing non-blocking `simulate_sleep: bool = True` option, preserving full backward compatibility.
    - Updated `ADRIFT/tests/test_reproducible_recovery_rng.py` with mock setups.
-   - Executed full test suite: **49 of 49 tests passed** in 18.96 seconds (0 failures, 0 errors).
+   - Executed full test suite: **49 of 49 tests passed** in 18.60 seconds (0 failures, 0 errors).
 
-6. **Manuscript Page Budget & TeX Verification:**
+7. **Manuscript Page Budget & TeX Verification:**
    - Compiled with Tectonic: strictly **6.0 pages**, Letter size, IEEEtran two-column format.
    - Fixed unresolved `Section~\ref{subsec:shap}` cross-reference by labeling Section IV-D.
    - Visual inspection of all 6 pages confirmed balanced columns, zero text spillover, and pristine typography.
@@ -59,8 +70,8 @@ The following authoritative assets and historical baselines were inventoried and
 ### A. Manuscript Sources & Compiled Documents
 | Artifact | Path | Size | SHA-256 Checksum |
 | :--- | :--- | :--- | :--- |
-| Final Camera-Ready PDF | `dist/ADRIFT_ICDDS2026_CameraReady.pdf` | 128,879 bytes | `49816df4b0f48c7d7f836a0d320ec00ee7bf28d6abc6e748b1acf1dd8d95879d` |
-| Authoritative TeX Source | `main_cameraready.tex` | 46,762 bytes | `99f44ca3ed032fea2543bd654ae216334f7373a97c61466b7908ce547b1359af` |
+| Final Camera-Ready PDF | `dist/ADRIFT_ICDDS2026_CameraReady.pdf` | 134,167 bytes | `6ff1c79669db221caf027798bdf89311a06caebe0f672b5fc60f8342617a7954` |
+| Authoritative TeX Source | `main_cameraready.tex` | 47,131 bytes | `61bc9949933b9da6f9aec1a3eb563856967d4a771b42f649898074de6f0d31c9` |
 | Submitted Anonymous PDF | `ADRIFT_ICDDS2026_TrackII_Anonymous.pdf` | 272,462 bytes | `a41e0d4dd8756aff3e6b0519e5df47bf21c583361b7bc22efd94f408c5155452` |
 
 ### B. Machine Learning Checkpoints
@@ -151,7 +162,7 @@ The following authoritative assets and historical baselines were inventoried and
 
 The complete regression test suite in `ADRIFT/tests/` was executed against the project Python virtual environment:
 - **Command:** `ADRIFT/venv/bin/pytest -v ADRIFT/tests/`
-- **Results:** **49 passed**, 14 warnings (deprecation warnings from third-party matplotlib internals) in **18.96 seconds**.
+- **Results:** **49 passed**, 14 warnings (deprecation warnings from third-party matplotlib internals) in **18.60 seconds**.
 - **Breakdown:**
   - `test_docker_recovery.py`: 13 passed (actuator unit tests, security regex, fail-closed semantics, PPO checkpoint inference, historical artifact preservation, live integration).
   - `test_phase2_regression.py`: 5 passed (seed-specific model loading, training seed isolation, stream fingerprint matching, eval seed separation, prior output preservation).
@@ -188,12 +199,12 @@ The complete regression test suite in `ADRIFT/tests/` was executed against the p
 
 | File Path | Status | Action Description |
 | :--- | :--- | :--- |
-| `main_cameraready.tex` | Modified | Added `\label{subsec:shap}`; updated SHAP Equation (6) perturbation coalition notation ($z'_j \in \{0,1\}$); clarified multi-seed finite benchmark invariance vs. continuous state space; refined Docker timing residual attribution; verified all numerical claims against raw data. |
+| `main_cameraready.tex` | Modified | Addressed Final Corrections: (1) Abstract restructured to lead with reproducible CRN ($96.11\%$ vs $97.11\%$, $W=28.0, p=0.385$, 58/70 ties, localized high-latency advantage $+12.01\,\text{pp}$, historical unseeded result labeled as superseded provenance); (2) Section III-F updated to explicitly define unit of observation, numerator, denominator, trial-level proportion $S_i$, engine aggregation, Wilcoxon pairing, and zero-injection trial handling; Section VI aligned with reproducible CRN results; layout optimized to strictly 6.0 pages. |
 | `ADRIFT/recovery/recovery_executor.py` | Modified | Added optional `simulate_sleep: bool = True` argument to `__init__` and `execute()` to allow non-blocking test execution without altering default runtime behavior. |
 | `ADRIFT/tests/test_reproducible_recovery_rng.py` | Modified | Added `setUp`/`tearDown` mocks for `time.sleep` and disabled sleep in test instances to prevent test hangs during large RNG probability sweeps. |
-| `dist/ADRIFT_ICDDS2026_CameraReady.pdf` | Generated | Authoritative final camera-ready PDF compiled via Tectonic (6.0 pages, Letter, IEEEtran). |
-| `docs/CAMERA_READY_RELEASE_MANIFEST.json` | Created | Machine-readable release manifest containing metadata, trial counts, checksums, and audit verdict. |
-| `docs/CAMERA_READY_FINAL_RELEASE_AUDIT.md` | Created | Comprehensive scientific audit report documenting historical reconciliation, empirical verification, and release freeze. |
+| `dist/ADRIFT_ICDDS2026_CameraReady.pdf` | Generated | Authoritative final camera-ready PDF compiled via Tectonic (6.0 pages, Letter, IEEEtran, SHA-256: `6ff1c79...`). |
+| `docs/CAMERA_READY_RELEASE_MANIFEST.json` | Updated | Machine-readable release manifest containing metadata, trial counts, updated checksums, and audit verdict. |
+| `docs/CAMERA_READY_FINAL_RELEASE_AUDIT.md` | Updated | Comprehensive scientific audit report documenting historical reconciliation, empirical verification, final two targeted corrections, and release freeze. |
 
 ---
 
