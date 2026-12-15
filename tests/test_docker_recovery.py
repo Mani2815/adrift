@@ -23,6 +23,8 @@ Structure:
 """
 
 import os
+import hashlib
+from pathlib import Path
 import sys
 import unittest
 import numpy as np
@@ -153,8 +155,7 @@ class TestHistoricalArtifactPreservation(unittest.TestCase):
     """Ensures Phase 1, Phase 2, and Phase 3 deliverables remain untouched."""
 
     def test_prior_reports_exist(self):
-        # Look in workspace docs directory
-        workspace_docs = os.path.join(os.path.dirname(BASE_DIR), "docs")
+        workspace_docs = os.path.join(BASE_DIR, "docs")
         p1 = os.path.join(workspace_docs, "CAMERA_READY_PHASE1_AUDIT.md")
         p2 = os.path.join(workspace_docs, "CAMERA_READY_PHASE2_SEED_ROBUSTNESS.md")
         p3 = os.path.join(workspace_docs, "CAMERA_READY_PHASE3_SHAP_VALIDITY.md")
@@ -163,9 +164,13 @@ class TestHistoricalArtifactPreservation(unittest.TestCase):
         self.assertTrue(os.path.exists(p3), "Phase 3 report must be preserved")
 
     def test_manuscript_unchanged(self):
-        # main.tex must not have been modified by Phase 4
-        tex_path = os.path.join(os.path.dirname(BASE_DIR), "main.tex")
-        self.assertTrue(os.path.exists(tex_path), "main.tex must exist")
+        default = Path(BASE_DIR).parent / "main.tex"
+        source = Path(os.environ.get("ADRIFT_MANUSCRIPT", default))
+        if "ADRIFT_MANUSCRIPT" not in os.environ and not source.exists():
+            self.skipTest("Private manuscript unavailable. Set ADRIFT_MANUSCRIPT to check it.")
+        self.assertTrue(source.is_file(), "main.tex must exist")
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "ed4005c986922061c3845c302424c5ba987507f8092e8938bd8bd21594177f4e")
 
 
 class TestDockerIntegration(unittest.TestCase):
