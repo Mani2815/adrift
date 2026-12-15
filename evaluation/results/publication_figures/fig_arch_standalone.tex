@@ -1,0 +1,31 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\begin{document}
+\begin{tikzpicture}[
+  >=stealth, thick, font=\scriptsize\sffamily,
+  box/.style={draw=black!70, fill=black!5, rounded corners=3pt,
+              text width=7.2cm, align=center, inner sep=2pt, minimum height=0.34cm},
+  sbox/.style={draw=black!70, fill=black!5, rounded corners=3pt,
+               text width=3.3cm, align=center, inner sep=2pt, minimum height=0.34cm},
+  arr/.style={->, draw=black!70, thick}
+]
+\node[box] (kafka) {Kafka streaming pathway\\(chronological replay)};
+\node[box, below=0.10cm of kafka] (proc) {Python stream processor};
+\node[box, below=0.10cm of proc] (det) {ADWIN + DDM + KSWIN\\(OR-trigger fusion)};
+\node[box, below=0.10cm of det] (cat) {Heuristic drift categorization\\\& severity score $\delta$};
+\node[sbox, below=0.10cm of cat, xshift=-1.8cm] (rule) {Rule engine};
+\node[sbox, below=0.10cm of cat, xshift=1.8cm] (ppo) {PPO agent};
+\node[box, below=0.10cm of rule.south, xshift=1.8cm] (shap) {SHAP attribution (action probabilities)};
+\node[box, below=0.10cm of shap] (dash) {Streamlit dashboard};
+
+\draw[arr] (kafka) -- (proc);
+\draw[arr] (proc) -- (det);
+\draw[arr] (det) -- (cat);
+\draw[arr] (cat.south) -| (rule.north);
+\draw[arr] (cat.south) -| (ppo.north);
+\draw[arr] (rule.south) -- ++(0,-0.08) -| ($(shap.north)-(1.8cm,0)$);
+\draw[arr] (ppo.south)  -- ++(0,-0.08) -| ($(shap.north)+(1.8cm,0)$);
+\draw[arr] (shap) -- (dash);
+\end{tikzpicture}
+\end{document}
