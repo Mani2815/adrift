@@ -95,7 +95,7 @@ RAW_COLUMNS = [
     "recovery_trigger_count",
     "recovery_success_count",
     "recovery_fail_count",
-    "success_rate_pct",     # successful / total_recoveries * 100; 100.0 if 0 triggers
+    "success_rate_pct",     # successful / total_recoveries * 100; 0.0 if 0 triggers
     "mean_decision_latency_s",
     "mean_simulated_exec_duration_s",
     "mean_actual_exec_wall_s",
@@ -319,7 +319,7 @@ def run_one_trial(
     n_success  = engine._recovery_success_count
 
     success_rate_pct = (
-        (n_success / n_triggers * 100.0) if n_triggers > 0 else 100.0
+        (n_success / n_triggers * 100.0) if n_triggers > 0 else 0.0
     )
 
     # Simulated uptime: (wall_time - total_actual_exec_wall) / wall_time

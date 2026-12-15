@@ -38,6 +38,15 @@ from recovery.fault_monitor import FaultMonitor
 class TestScenarioInjectionSchedules(unittest.TestCase):
     """Verifies that all 7 scenarios fire their intended fault within the 250-event window."""
 
+    def test_injection_without_recovery_is_failure(self):
+        previous = settings.PPO_ENABLED
+        self.addCleanup(setattr, settings, "PPO_ENABLED", previous)
+        row = run_one_trial("Sudden Drift", "Baseline Rule Engine", 0,
+                            [{"value": 50.0, "_injection_count_delta": 1}])
+        self.assertTrue(row["valid"])
+        self.assertEqual(row["recovery_trigger_count"], 0)
+        self.assertEqual(row["success_rate_pct"], 0.0)
+
     def test_all_seven_scenarios_inject_within_250_events(self):
         for scenario in CorrectedFaultSimulator.ALL_SCENARIOS:
             sim = CorrectedFaultSimulator(scenario=scenario, trial_length=250, seed=42)
