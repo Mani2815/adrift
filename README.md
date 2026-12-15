@@ -1,10 +1,23 @@
 # ADRIFT: Adaptive Drift-Aware Recovery Framework for Intelligent Streaming Pipelines
-*(Phase 1)*
 
-## Project Overview
-ADRIFT is a research project focused on building an intelligent streaming data pipeline capable of handling concept drift and automating recovery using reinforcement learning.
+ADRIFT studies drift detection and recovery in streaming pipelines. Protocol A characterizes organic drift. Protocol B compares the rule engine and PPO on matched fault injections.
 
-This repository contains **Phase 1** of the project, which establishes the core real-time streaming data pipeline foundation. It includes a Kafka-based ingestion system, a data consumer that persists events, and a Streamlit dashboard for real-time monitoring and visualization.
+[Accepted manuscript](paper/) · [Reproduce the analysis](REPRODUCIBILITY.md) · [Repository audit](ADRIFT_REPOSITORY_AUDIT.md)
+
+## Main result
+
+Across 70 paired trials, mean recovery success was 96.11% for the rule engine and 97.11% for PPO. The two-sided Wilcoxon test found no statistically significant overall difference (W = 28, p = 0.3845). The engines tied in 58 pairs. See the [paired data](evaluation/results/camera_ready_reproducible/raw_trials_20261012T230042Z.csv) and [regression check](tests/test_archived_crn.py).
+
+| Research material | Location |
+|---|---|
+| Protocol A and detector provenance | [Protocol A audit](docs/history/FINAL_PROTOCOL_A_PROVENANCE_AUDIT.md) |
+| Protocol B, multi-seed training and SHAP | [Trials](evaluation/results/camera_ready_reproducible/), [training](evaluation/results/camera_ready_phase2/), [attributions](evaluation/results/camera_ready_phase3_shap/) |
+| Container recovery | [Docker trials](evaluation/results/camera_ready_phase4_docker/) |
+| Research history | [Technical reports](docs/history/), [legacy results](evaluation/results/legacy/) |
+
+## Streaming pipeline setup
+
+The following instructions cover the initial Kafka, SQLite and Streamlit services.
 
 ## Architecture Diagram
 ```mermaid

@@ -1,0 +1,471 @@
+% Accepted author manuscript, ICDDS 2026, paper 1332
+% © 2026 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works.
+% ============================================================
+%  ADRIFT: Adaptive Drift-Aware Recovery Framework for
+%          Intelligent Streaming Pipelines
+%  IEEE Conference Paper — IEEEtran Class (Final Camera-Ready)
+%  Author: Maniarasan J
+% ============================================================
+\documentclass[conference]{IEEEtran}
+
+% --- Core Packages ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc,
+                 decorations.pathreplacing,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{balance}
+\usepackage{array}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+% --- Whitespace tightening (IEEE-permitted standard) ---
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3.0pt plus 1pt minus 1pt}
+\setlength{\intextsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2.2pt}
+\setlength{\belowcaptionskip}{0pt}
+
+% --- Float placement parameters ---
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.5}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.7}
+
+% --- Colour Palette ---
+\definecolor{adriftblue}{RGB}{31,119,180}
+\definecolor{adriftorange}{RGB}{255,127,14}
+\definecolor{adriftgreen}{RGB}{44,160,44}
+\definecolor{adriftred}{RGB}{214,39,40}
+\definecolor{adriftpurple}{RGB}{148,103,189}
+\definecolor{adriftcyan}{RGB}{23,190,207}
+\definecolor{adriftgray}{RGB}{127,127,127}
+
+% ============================================================
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@maketitle}{\vskip 1.0em\par}{\vskip 0.4em\par}{}{}
+\patchcmd{\@maketitle}{\addvspace {0.5\baselineskip }}{\addvspace {0.1\baselineskip }}{}{}
+\makeatother
+\begin{document}
+\setlength{\abovedisplayskip}{3.0pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.0pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{1.0pt plus 1pt}
+\setlength{\belowdisplayshortskip}{1.0pt plus 1pt}
+% ============================================================
+
+\title{ADRIFT: Adaptive Drift-Aware Recovery Framework for Intelligent Streaming Pipelines}
+
+\author{%
+  \IEEEauthorblockN{Maniarasan J}
+  \IEEEauthorblockA{%
+    PG Scholar\\
+    \textit{Department of Computer Science}\\
+    \textit{CHRIST (Deemed to be University)}\\
+    Bengaluru, Karnataka, India\\
+    \strut
+  }
+  \and
+  \IEEEauthorblockN{Sudhakar T}
+  \IEEEauthorblockA{%
+    Assistant Professor\\
+    \textit{Department of Computer Science}\\
+    \textit{CHRIST (Deemed to be University)}\\
+    Bengaluru, Karnataka, India\\
+    \strut
+  }
+  \and
+  \IEEEauthorblockN{Logeshwaran J}
+  \IEEEauthorblockA{%
+    Assistant Professor\\
+    \textit{Department of Computer Science}\\
+    \textit{CHRIST (Deemed to be University)}\\
+    Bengaluru, Karnataka, India\\
+    \strut
+  }
+}
+
+\maketitle
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south,text width=7.15in,inner sep=0pt] at ([yshift=0.24in]current page.south)
+{\sffamily\fontsize{8}{9}\selectfont\textbf{Accepted author manuscript, ICDDS 2026, paper 1332}\\
+\textcopyright{} 2026 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works.};
+\end{tikzpicture}
+
+% ============================================================
+\begin{abstract}
+\mdseries
+% ============================================================
+Real-time streaming analytics in industrial Internet of Things (IoT) and cybersecurity require resilient pipelines in non-stationary environments where concept drift necessitates autonomous recovery. We present ADRIFT (Adaptive Drift-Aware Recovery Framework for Intelligent Streaming Pipelines), integrating multi-detector monitoring (ADWIN, DDM, KSWIN), drift severity analysis, dual rule-based and Proximal Policy Optimization (PPO) recovery engines, and SHAP (SHapley Additive exPlanations) explainability within an Apache Kafka prototype. Protocol A evaluates drift detection over chronological replay of the 2.83M-record CICIDS-2017 dataset without artificial fault injection. In Protocol B, under attempt-keyed Common Random Numbers (CRN) across 140 engine-level trials (70 matched pairs) over seven induced faults, the Rule Engine achieves 96.11\% simulated recovery success and PPO achieves 97.11\%. The aggregate difference is not statistically significant (58 of 70 pairs tied), with PPO achieving a 12.01 percentage-point improvement in high-latency scenarios. Multi-seed evaluation across five independent PPO policies confirms consistent recovery (97.11\% macro-mean across seeds 42--46). Action-probability SHAP attribution over 200 schema-valid explanation states, using 25 background states, confirms that Drift Type and Severity Score are the most important features on average, with substantial inter-policy variance. A containerized Docker prototype evaluated over 12 controlled recovery trials plus one baseline restart shows that command-line interface (CLI) restart commands execute in 74\,ms, whereas recovery is bottlenecked by $\sim$9.19\,s waiting for readiness across process initialization, broker connection, and Kafka consumer-group rebalancing.
+\end{abstract}
+
+\begin{IEEEkeywords}
+concept drift, self-healing systems, reinforcement learning, stream processing, SHAP explainability
+\end{IEEEkeywords}
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Streaming analytics are at the heart of industrial data engineering, IoT, and cybersecurity \cite{arora2024,uzoagu2025}, and processors are expected to analyze each record of a stream at a latency of less than 1 second \cite{cheng2019}. These systems must operate in non-stationary environments where the underlying statistics of the data distribution shift over time \cite{agrahari2021,costa2025}, and a failure to recover from such concept drift degrades accuracy and results in unreliable streaming pipelines \cite{suarezcetrulo2022,nikolic2021}. Although there are many proposed works in the literature for drift detection \cite{nguyen2024,cano2022}, recovery from failure \cite{cheng2019,geldenhuys2021}, reinforcement learning-based control of streaming pipelines \cite{priyanka2025,thakar2026}, and explainability \cite{milani2022}, the areas are still largely disjoint. Existing drift detectors do not provide for recovery of infrastructure, infrastructure recovery is usually not tied to the actual data distribution, and explainability of RL recovery from concept drift in a streaming setting is an emerging research area \cite{milani2022,klaise2020}. This work closes that gap with ADRIFT, a framework that integrates the monitoring of concept drift with recovery capabilities.
+
+ADrift provides an architecture for concept drift monitoring with the ADWIN, DDM, and KSWIN detectors, categorization of detected drift, and two options for recovery engine: a rule engine and a PPO agent. SHAP provide attributions for action selection by the PPO engine on valid states. The full framework is evaluated on the entire CICIDS-2017 dataset and a real Docker container recovery implementation. Our contributions are:
+\begin{enumerate}[noitemsep,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0pt,label=\arabic*)]
+  \item An integrated system combining concept drift monitoring, recovery from concept drift, and explainability in a streaming implementation prototype.
+  \item The fusion of multiple drift detectors, ADWIN, DDM, and KSWIN, which can identify both sudden and gradual changes in the data distribution.
+  \item A dual-engine recovery system: the rule engine and the PPO engine share a five-action set, and both are evaluated in this work, as well as with five separate random seeds for the PPO agent training, and a Docker-based container recovery system.
+  \item The first explainability of recovery via action-probability SHAP attributions for PPO action selection over an 8-dimensional state vector.
+  \item A microservice example is evaluated using real Docker containers. The CLI invocations that exercise container-level recovery take 74\,ms. Recovery is bounded by the 9.19\,s required for the service to be ``ready'', which includes time for its processes to start, to connect to the message broker, and for Kafka consumer-group rebalancing.
+\end{enumerate}
+
+% ============================================================
+\section{Related Work}
+% ============================================================
+
+\textbf{A. Concept Drift Detection and Characterization.}
+Changes in the data stream can be broadly categorized as concept drift (also known as statistical drift) when the distribution of $X$ and $Y$ change, as data drift when only $X$ changes, and as label drift when only $Y$ changes \cite{agrahari2021}. Concept drift can be sudden, gradual, incremental, or recurring \cite{suarezcetrulo2022,arora2024}. In their experiment with recurring concept drift, Costa et al.\ \cite{costa2025} find that severity, recurrence, and frequency of drift events are the most influential in the degradation of a classifier. Halstead et al.\ \cite{halstead2023} propose recurring-drift fingerprinting with FiCSUM; Nguyen et al.\ \cite{nguyen2024} present an approach for dynamic windowing; and ROSE \cite{cano2022} proposes an ensemble method for recovering under imbalance.
+
+\textbf{B. Stream-Processing Resilience and Fault Tolerance.}
+Van~Dongen and Van~den~Poel \cite{vandongen2021} propose and benchmark methods of handling faults, including recovery, for streaming processing systems. Fault tolerance under a high degree of parallelism with approximate checkpointing is addressed by Cheng et al.\ \cite{cheng2019}, and Abusalah et al.\ \cite{abusalah2023} propose a joint resiliency model for stream processing platforms. These approaches provide infrastructure fault tolerance in a distribution-agnostic way.
+
+\begin{table}[t]
+\caption{Summary of Related Work and Gap Positioning}
+\label{tab:relatedwork}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}clp{2.3cm}p{2.7cm}@{}}
+\toprule
+\textbf{Ref.} & \textbf{Authors} & \textbf{Key Contribution} & \textbf{Limitation Relevant to ADRIFT} \\ \midrule
+\cite{loufakis2024} & Loufakis et al. & RL drift retraining & Binary action; no severity recovery \\
+\cite{thakar2026} & Thakar et al. & Multi-agent pipeline control & No concept-drift integration \\
+\cite{priyanka2025} & Priyanka et al. & PPO/DQN self-healing & No drift categorization or severity \\
+\cite{agrahari2021} & Agrahari \& Singh & Concept-drift survey & Detection only; no recovery action \\
+\cite{suarezcetrulo2022} & Su\'{a}rez-Cetrulo et al. & Recurring-drift survey & No recovery-action mapping \\
+\cite{costa2025} & Costa et al. & Drift-descriptor impact & No infrastructure recovery mechanism \\
+\cite{vandongen2021} & Van Dongen et al. & Fault-recovery benchmark & Distribution-agnostic fault handling \\
+\cite{nikolic2021} & Nikoli\'{c} et al. & Self-healing dilemma & No data-level concept-drift recovery \\
+\cite{cheng2019} & Cheng et al. & Approximate fault tolerance & No adaptive RL or drift recovery \\
+\cite{halstead2023} & Halstead et al. & Drift fingerprinting & No operational recovery layer \\
+\cite{milani2022} & Milani et al. & Explainable RL survey & XRL gap; no streaming pipeline \\
+\cite{klaise2020} & Klaise et al. & Production XAI & No adaptive RL recovery layer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=stealth, thick, font=\scriptsize\sffamily,
+  box/.style={draw=black!70, fill=black!5, rounded corners=3pt,
+              text width=0.88\columnwidth, align=center, inner sep=2pt, minimum height=0.34cm},
+  sbox/.style={draw=black!70, fill=black!5, rounded corners=3pt,
+               text width=0.40\columnwidth, align=center, inner sep=2pt, minimum height=0.34cm},
+  arr/.style={->, draw=black!70, thick}
+]
+\node[box] (kafka) {Kafka streaming pathway\\(chronological replay)};
+\node[box, below=0.10cm of kafka] (proc) {Python stream processor};
+\node[box, below=0.10cm of proc] (det) {ADWIN + DDM + KSWIN\\(OR-trigger fusion)};
+\node[box, below=0.10cm of det] (cat) {Heuristic drift categorization\\\& severity score $\delta$};
+\node[sbox, below=0.10cm of cat, xshift=-0.22\columnwidth] (rule) {Rule engine};
+\node[sbox, below=0.10cm of cat, xshift=0.22\columnwidth] (ppo) {PPO agent};
+\node[box, below=0.10cm of rule.south, xshift=0.22\columnwidth] (shap) {SHAP attribution (action probabilities)};
+\node[box, below=0.10cm of shap] (dash) {Streamlit dashboard};
+
+\draw[arr] (kafka) -- (proc);
+\draw[arr] (proc) -- (det);
+\draw[arr] (det) -- (cat);
+\draw[arr] (cat.south) -| (rule.north);
+\draw[arr] (cat.south) -| (ppo.north);
+\draw[arr] (rule.south) -- ++(0,-0.08) -| ($(shap.north)-(0.22\columnwidth,0)$);
+\draw[arr] (ppo.south)  -- ++(0,-0.08) -| ($(shap.north)+(0.22\columnwidth,0)$);
+\draw[arr] (shap) -- (dash);
+\end{tikzpicture}
+\caption{ADRIFT architecture. The drift-detection layer fuses ADWIN, DDM, and KSWIN to categorize drift type heuristically and estimate severity $\delta$. Either the rule engine or the PPO agent handles recovery; PPO decisions are attributed via SHAP and visualized on the dashboard.}
+\label{fig:architecture}
+\end{figure}
+
+\textbf{C. Self-healing Systems and RL-based Adaptive Control.}
+Nikoli\'{c} et al.\ \cite{nikolic2021} formalize the problem of whether to repair or tolerate faults in the context of distributed self-healing pipelines. Thakar et al.\ \cite{thakar2026} propose the multi-agent controller AIDA and demonstrate its abilities for pipeline control, though the effect of concept drift is not considered. An actor-critic method with a binary action space, which triggers retraining only upon detection of concept drift via the KSWIN detector is considered in Loufakis et al.\ \cite{loufakis2024}. Priyanka et al.\ \cite{priyanka2025} study the performance of DQN, PPO, and MAML on self-healing pipelines; we evaluate PPO on this setting and compare it to a deterministic rule engine in a number of controlled experiments. We are not aware of work that combines all of the aspects considered in this work: multi-action recovery as a function of concept drift type, severity, and overall pipeline health.
+
+\textbf{D. Explainable AI for Recovery and Streaming Systems.}
+Klaise et al.\ \cite{klaise2020} point out that production use of concept drift detectors is hindered by the lack of integrated explainability of the drifts discovered. Milani et al.\ \cite{milani2022} identify explainable RL as an open challenge. We apply SHAP \cite{ponce2024} to PPO action selections with the goal of achieving audit-style recovery decisions that are meaningful in the context of the current state of the pipeline.
+
+\textbf{Positioning:}
+Table~\ref{tab:relatedwork} reveals the four common shortcomings in related work: 1.~Concept drift characterization and detection approaches do not consider or provide any interface to pipeline recovery infrastructure. 2.~Self-healing systems and RL approaches for this setting do not consider multi-action recovery as a function of concept drift type, severity, and overall pipeline health. 3.~Stream fault tolerance approaches are unaware of the distributions being tracked, and can only respond with a generic failure. 4.~Explainable RL for recovery in the context of streaming systems is largely unexplored. ADRIFT tackles these issues by treating concept drift as a pipeline fault within a streaming, explainable architecture.
+
+% ============================================================
+\section{Materials and Methods}
+% ============================================================
+
+\subsection{Research Design and Dataset}
+We adopt an experimental systems design approach to demonstrate our end-to-end resilient pipeline, which is evaluated on a testbed that enables concept drift detection, concept drift characterization and severity estimation, heuristic classification, hybrid recovery (rule-based and via RL), and XAI. We rely on the full CICIDS-2017 dataset of network-traffic logs with new-gen cyber-attacks ($N = 2{,}830{,}743$, 78 features, 15 attack categories). We keep the native scale of microseconds for the feature Flow Duration, which is used as the target of univariate drift detection; all other features retain their original scales.
+
+\subsection{ADRIFT Framework Architecture}
+Figure~\ref{fig:architecture} details the components of ADRIFT's pipeline. A Kafka streaming stream is handled by a Python script, in which an OR trigger of the three drift detectors monitor the replayed stream as batches. Upon detection of a drift, the framework heuristically classifies the type of concept drift and determines severity $\delta$. Recovery can be handled by either the rule engine or the PPO agent; the choice is made during configuration. On schema-valid states, SHAP KernelExplainer is used to explain PPO action probabilities and recovery decisions are plotted on a Streamlit dashboard alongside the overall health of the pipeline and alerts for drift.
+
+\subsection{Drift Detection Methodology}
+Concept drift occurs when
+\begin{equation}
+  P_t (X,\,y) \;\neq\; P_{t+w} (X,\,y).
+  \label{eq:drift}
+\end{equation}
+Concept drift is modeled as a feature-distribution shift in the stream, with the Flow Duration feature as the target of univariate drift detection. Three drift detectors are implemented: ADWIN compares the mean of two subwindows, and does not have a hard window size; DDM monitors a binary error proxy ($|x_t - \mu_t| > 2\sigma_t$), and raises an alert when the following inequality holds
+\begin{equation}
+  p_i + s_i \;\ge\; p_{\min} + 3\cdot s_{\min}
+  \label{eq:ddm}
+\end{equation}
+and KSWIN uses the Kolmogorov-Smirnov test to compare the current window to a reference window. An OR trigger is implemented; a batch is flagged for drifting if any of the detectors indicate drift. A detected drift event is heuristically categorized as outlined in Algorithm~\ref{alg:adrift}.
+
+\begin{algorithm}[t]
+\caption{Heuristic Drift Categorization}
+\label{alg:adrift}
+\footnotesize
+\begin{algorithmic}[1]
+  \Require Shift magnitude $|\Delta\mu|$, steps since drift $n$, historical means $\mathcal{H}_{50}$, cooldown $c$
+  \Ensure Drift category, System Fault, or Cooldown
+  \If{system health check fails} \Return \textbf{System Fault} \EndIf
+  \If{$c > 0$} \Return \textbf{Cooldown Active} \EndIf
+  \State $r \gets |\Delta\mu| / \max(n, 1)$ \Comment{Rate of change}
+  \If{post-drift $\mu \approx \mu_h \in \mathcal{H}_{50}$ within $5\%$ tolerance}
+    \State \Return \textbf{Recurring Drift}
+  \ElsIf{$r > 0.5$ \textbf{or} ($|\Delta\mu| > 15$ \textbf{and} $n \le 200$)}
+    \State \Return \textbf{Sudden Drift}
+  \ElsIf{$r > 0.05$ \textbf{or} ($|\Delta\mu| > 5$ \textbf{and} $n \le 1000$)}
+    \State \Return \textbf{Gradual Drift}
+  \Else
+    \State \Return \textbf{Incremental Drift}
+  \EndIf
+\end{algorithmic}
+\end{algorithm}
+
+The cooldown prevents the engine from repeatedly dealing with the same drift. Severity $\delta \in [0, 100]$ is calculated from three bounded factors: a magnitude term $\delta_m = \min(z \cdot 10, 50)$ where $z = |\Delta\mu|/\sigma$ (Welford's running standard deviation), a detector consensus term $\delta_c = \min(k \cdot 10, 30)$ where $k \in \{1, 2, 3\}$ is the number of detectors that signaled drift, and a frequency term $\delta_f = \max(0, 20 - 0.02n)$:
+\begin{equation}
+  \delta = \min(\max(\delta_m + \delta_c + \delta_f, 0), 100)
+  \label{eq:severity}
+\end{equation}
+
+\subsection{Recovery Engine}
+Both recovery engines operate over a shared five-action space: Ignore Event, Retrain Model, Restart Consumer, Rollback Previous Model, and Scale Processing Resources. The rule engine is a hardcoded thresholding policy over the $[0, 100]$ scale of severity: Sudden (Severity $> 70$) $\to$ Retrain; Gradual (Severity $< 50$) $\to$ Ignore; Recurring $\to$ Rollback; Consumer/Processing Failure $\to$ Restart; High Latency $\to$ Scale; default otherwise ($> 60$ Retrain, else Ignore). System faults override any drift-handling rule. The effect of varying this thresholding policy is evaluated under a $\pm 10$ OFAAT sweep.
+
+The PPO engine selects recovery actions according to a Markov decision process; the state $s_t$ is represented as an eight-dimensional vector, matching the output of the StateEncoder: (1) Drift Type, as an integer denoting the drift category among $0 = \text{None}$, $1 = \text{Sudden}$, $2 = \text{Gradual}$, $3 = \text{Incremental}$, $4 = \text{Recurring}$, (2) Severity Score, $\delta/100 \in [0, 1]$, (3) Latency (4) Throughput (5) Consumer Health (6) Recent Success Rate, (7) Drift Frequency, and (8) Error Rate. Features 6--8---Recent Success Rate, Drift Frequency, and Error Rate---are each represented in $[0,1]$. The reward is given by
+\begin{equation}
+\label{eq:reward}
+\footnotesize
+r = \begin{cases}
+  +20, & \text{Ignore if } \delta < 30 \\
+  -100, & \text{Ignore if consumer\_health}=1 \text{ or } \delta > 70 \\
+  +100 + r_{\mathrm{tp}} + r_{\mathrm{up}}, & \text{Recovery success} \\
+  -100 - r_{\mathrm{down}}, & \text{Recovery failure} \\
+  -25, & \text{Unnecessary action } (\delta < 20) \\
+  -50, & \text{Latency penalty } (> 2.0\,\text{s})
+\end{cases}
+\end{equation}
+where $r_{\mathrm{tp}}$ is $30.0$ if throughput increases, $r_{\mathrm{up}}$ is $20.0$ on success, $r_{\mathrm{down}}$ is $75.0$ on failure. It optimizes the clipped surrogate objective
+\begin{equation}
+  \label{eq:ppo}
+  \small
+  L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\!\left[\min(r_t (\theta)\hat{A}_t,\,\mathrm{clip}(r_t(\theta), 1{-}\epsilon, 1{+}\epsilon)\hat{A}_t )\right]
+\end{equation}
+
+\subsection{Explainability and Runtime Implementation}
+ADRIFT uses SHAP KernelExplainer \cite{lundberg2017,ponce2024} on the predicted action probabilities of the PPO recovery engine over the five actions, since this respects the additive decomposition property
+\begin{equation}
+  g(z') = \phi_0 + \sum_{j=1}^{M} \phi_j z'_j
+  \label{eq:shap}
+\end{equation}
+where $z'_j \in \{0, 1\}$ represents whether feature $j$ of the perturbation coalition takes its value from the instance being explained ($z'_j = 1$) or is drawn from the reference set ($z'_j = 0$). The action probabilities are directly predicted by the model, so this approach to feature attributions is appropriate. Since the additive decomposition is approximately valid for any continuous model where the numerical reconstruction error ($2.1 \times 10^{-7}$ over all five random seeds) is negligible, the engine does not have to interpret the action indexes as continuous numbers. Five PPO policies (seeds 42, 43, 44, 45, 46) were trained from scratch for 100000 timesteps using Stable-Baselines3 (MlpPolicy, learning rate 0.0003, $n\_\text{steps} = 2048$, batch size 64, $\gamma = 0.99$, clip range 0.2). For the purpose of the local Docker Compose prototype experiment, a consumer container (adrift-consumer:latest) and two services (Apache Kafka 2.13-7.5.0, ZooKeeper) are implemented. The Docker actuation commands for Restart Consumer are docker start and docker restart; the other three actions (Retrain, Rollback, Scale) are implemented as NO-OPs in the benchmark experiment and are refused as unsupported in the local Docker environment. The /ready endpoint only returns 200 OK after the Kafka partitions have been assigned and consumer-group re-balancing is complete.
+
+\subsection{Evaluation}
+\textbf{Protocol A (Organic Drift Description):} This test runs through all 2,830,743 records in the CICIDS-2017 dataset in chronological order through the detector layer, with no synthetic faults being induced.
+
+\textbf{Protocol B (Reproducible Testbed):} This protocol tests the performance of the Rule Engine and the PPO on seven induced synthetic fault scenarios (Sudden, Gradual, Incremental, Recurring Drift, Consumer Crash, High Latency, and Data Processing Failure), with 10 evaluation seeds, and 250 events per experiment ($N = 140$ engine-level experiments, $M = 70$ matched pairs). Synthetic faults are injected at step 100, i.e., at the 40\% mark. Trials lacking fault injection are classified as invalid and excluded (none observed). If a fault is injected but no recovery trigger occurs ($N_{\mathrm{trig}} = 0$), the trial is classified as a recovery failure ($S_i = 0\%$). Pre-generated streams are distributed with verified SHA-256 fingerprints. Attempts to enact a real-world exogenous action on behalf of a triggering sensor are evaluated in terms of a binary result $c_k = \mathbf{1}[u_k \le p(a_k)]$ for attempt $k$, where $u_k$ is sampled from a uniform distribution over $[0,1]$. The paired unit of observation is the trial $i$: when $N_{\mathrm{trig}} > 0$, recovery percentage per trial is computed as $S_i = 100 \cdot \sum c_k / N_{\mathrm{trig}}$, and reported as an engine sample mean $\bar{S} = 1/M \sum S_i$ and standard deviation. Matched differences $\Delta_i = S_{i,\mathrm{Rule}} - S_{i,\mathrm{PPO}}$ are input to the two-sided Wilcoxon signed-rank test.
+
+\textbf{Multi-seed Robustness Protocol:} Evaluates 5 independently trained PPO policies (seeds 42-46), compared to the Rule Engine, on the same 7 scenarios, with 10 evaluation seeds each. ($N = 420$ engine-level trials in total: 70 baseline Rule Engine + 350 PPO.)
+
+\textbf{Protocol C (Local Docker Prototype):} This protocol runs the experiment on a local machine with a Docker installation. It is useful to see how well the container layer supports failure recovery. A Docker-based prototype is evaluated in 12 controlled recovery trials---two for the Rule Engine and two for each PPO training seed---plus one baseline restart trial.
+
+\begin{table}[t]
+\caption{CICIDS-2017 Drift Statistics and Distribution (Protocol A)}
+\label{tab:dataset_stats}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Total Rows} & \textbf{Drifts} & \textbf{Avg. Sev.} & \textbf{Sudden} & \textbf{Recurring} & \textbf{Grad./Incr.} \\ \midrule
+CICIDS-2017 & 2,830,743 & 3,774 & 18.38 & 18 & 3,756 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Results}
+% ============================================================
+
+\subsection{Dataset and Drift Characteristics (Protocol A)}
+With protocol A, we processed the whole CICIDS-2017 dataset (2,830,743 records) and found 3,774 distribution-shift events (1,333.22 per 1M records). Algorithm~\ref{alg:adrift} found that most of the drift, 99.5\% of the 3,774, was recurring, and 0.5\% was sudden (Table~\ref{tab:dataset_stats}). These values are not ground-truthed from an external concept drift source, but are the number of drifts that were identified by the detector. The mean severity was 18.38 (on a 0 to 100 scale), indicating that most distribution-shifts were minor.
+
+\subsection{Protocol B Recovery Results}
+With the original, historical Protocol B (which evaluated recovery results from an unseeded global python random state), PPO reported 100.00\% simulated recovery success, compared to 96.94\% ($\pm 4.67\%$) for the Rule Engine. The protocol as implemented here (Table~\ref{tab:performance}) reports true exogenous recovery results per attempt index $k$, with KSWIN-detected drifts across 140 engine-level trials comprising 70 matched Rule Engine--PPO pairs under Protocol B. The Rule Engine achieved 96.11\% $\pm$ 9.79\% simulated recovery and PPO (Seed 42) achieved 97.11\% $\pm$ 9.53\% simulated recovery (+1.00 pp). There are 70 matched pairs. For 58 of those pairs, the difference is exactly equal ($n_{\mathrm{zero}} = 58$). For 12 of the pairs, the difference is not zero ($n_{\mathrm{nonzero}} = 12$). The result is a paired Wilcoxon statistic of $W = 28.0$ and $p = 0.3845$ (not significant). PPO maintained its advantage in High Latency (94.76\% vs 82.75\%, +12.01 pp) and in Gradual Drift (100.00\% vs 97.50\%, +2.50 pp); the Rule Engine outperformed PPO in Incremental Drift (100.00\% vs 95.00\%, -5.00 pp) and in Consumer Crash (95.00\% vs 92.50\%, -2.50 pp), but the two were tied in 97.50\% or more in the other three scenarios. Both engines are identical in terms of maintaining the uptime of the pipeline (99.985\% vs.\ 99.985\%, $p=0.189$). High-resolution timing shows the latency of the computation for a decision as 0.97\,$\mu$s for the Rule Engine and 192.51\,$\mu$s for the PPO neural inference, demonstrating that both are performing well under 1\,ms per decision.
+
+\begin{table}[t]
+\caption{Protocol B: Reproducible Recovery Performance Comparison (CRN Protocol)}
+\label{tab:performance}
+\centering
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Rule Engine} & \textbf{PPO (Seed 42)} & \textbf{$\Delta$ / $p$-value} \\ \midrule
+Recovery Success & 96.11\% $\pm$ 9.79\% & 97.11\% $\pm$ 9.53\% & $+1.00$\,pp ($p{=}0.385$) \\
+Decision Latency & 0.97\,$\mu$s $\pm$ 0.28 & 192.51\,$\mu$s $\pm$ 40.5 & $+191.5$\,$\mu$s \\
+Pipeline Uptime & 99.9851\% & 99.9848\% & $-0.0003$\,pp ($p{=}0.189$) \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{../evaluation/results/publication_figures/fig_shap_cross_seed.pdf}
+\caption{Cross-seed mean absolute SHAP attributions ($\pm\sigma$) for the four leading state features evaluated over 200 schema-valid synthetic states across five PPO policies.}
+\label{fig:global_shap}
+\end{figure}
+
+\subsection{Multi-Seed PPO Training Robustness (Phase 2)}
+In Phase 2, we evaluate the performance of five independent PPO policies trained with different random seeds (42-46). Across 420 evaluation trials (7 scenarios $\times$ 10 evaluation seeds $\times$ 6 policies: 5 trained PPO policies + 1 Rule baseline), we find that PPO policies trained independently are able to consistently execute the recovery (mean recovery success across all policies: 97.11\%, standard deviation between policies' means: $\sigma_{\mathrm{policy}} = 0.00\%$, standard deviation across 70 trials per policy: $\sigma_{\mathrm{trial}} = 9.53\%$) compared to the Rule baseline (96.11\%, $\sigma_{\mathrm{trial}} = 9.79\%$).
+
+According to Table~\ref{tab:multiseed_breakdown}, all five trained PPO policies converged to the same discrete action choice on the finite states sampled during the seven evaluation scenarios, so there is no variance in the policies' performance on the benchmark ($\sigma_{\mathrm{policy}} = 0.00\%$). Note that this zero variance does not imply the policies are the same; over the full synthetic state distribution considered in Section~\ref{subsec:shap}, their continuous probability vectors and feature attributions are unique. In three of the seven benchmark scenarios (Sudden, Recurring, Processing Failure), both engine types reach the same upper bound in performance ($\ge 97.5\%$). The gap is most pronounced in High Latency (+12.01 pp, 94.76\% for PPO vs.\ 82.75\% for the Rule Engine), and secondarily in Gradual Drift (+2.50 pp: 100.00\% vs.\ 97.50\%). The Rule Engine had higher observed recovery success in Incremental Drift (100.00\% vs.\ 95.00\%, +5.00 percentage points) and Consumer Crash (95.00\% vs.\ 92.50\%, +2.50 percentage points). According to a random-effects model fit under the strict protocol, 100\% of the variance in recovery performance comes from within-policy randomness over trials ($\sigma^2_{\mathrm{trial}} = 90.77$) due to the stochasticity of the fault arrivals and successful execution of a Repair, versus a negligible amount of variance from between-policy differences ($\sigma^2_{\mathrm{policy}} = 0.00$). Since 58 of 70 trial pairs lead to exact ties, the per-seed Wilcoxon signed-rank tests produce $W = 28.0$ and $p = 0.3845$ for all five seeds, verifying that the PPO advantage is scenario-dependent and not statistically significant over the whole scenario inventory.
+
+\begin{table}[t]
+\caption{Real Docker Container Recovery Measurements (Phase 4)}
+\label{tab:docker_recovery}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Mean $\pm$ Std} & \textbf{Median} & \textbf{Min -- Max} & \textbf{Unit} \\ \midrule
+Failure Observation Latency & 1.091 $\pm$ 0.139 & 1.134 & 0.633 -- 1.153 & s \\
+Decision Latency & 0.050 $\pm$ 0.136 & 0.009 & 0.000 -- 0.501 & s \\
+Docker Start CLI Duration & 0.074 $\pm$ 0.009 & 0.071 & 0.065 -- 0.095 & s \\
+Readiness Wait (Combined) & 9.188 $\pm$ 0.268 & 9.220 & 8.580 -- 9.763 & s \\
+End-to-End Recovery Downtime & 10.432 $\pm$ 0.380 & 10.505 & 9.337 -- 10.992 & s \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Action-Probability SHAP Explainability (Phase 3)}\label{subsec:shap}
+Running SHAP KernelExplainer on policy action probabilities over 200 schema-valid explanation states, using 25 background states (reconstruction error of $2.1 \times 10^{-7}$), confirms that Drift Type is the main feature in determining recovery actions (cross-seed mean $|\text{SHAP}| = 0.0496 \pm 0.0331$, $\text{CV} = 66.6\%$) followed by Severity Score ($0.0447 \pm 0.0267$, $\text{CV} = 59.6\%$) across seeds on average (Fig.~\ref{fig:global_shap}), and then by Throughput (0.0148) and Latency (0.0108).
+
+There is a large amount of variance between the five trained policies: Seed 42 converged to a policy that selects the same action (Restart Consumer) in almost all cases ($P = 0.98$), and thus has SHAP values less than 0.0012, whereas Seeds 43--46 all learned policies that vary in action selection depending on the state; in these cases, Drift Type and Severity Score are responsible for transitions between the passive Ignore action and a repair action (Restart/Rollback).
+
+\begin{table}[t]
+\caption{Rule Engine OFAAT Threshold Sensitivity Summary}
+\label{tab:baseline_sensitivity}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Parameter} & \textbf{Range} & \textbf{Default} & \textbf{Success (\%)} & \textbf{Max $\Delta$ (pp)} \\ \midrule
+Sudden Drift Threshold   & 60 -- 80 & 70 & 95.87 -- 97.17 & $-1.30$ \\
+Gradual Drift Threshold  & 40 -- 60 & 50 & 96.70 -- 97.17 & $-0.47$ \\
+Default Retrain Cutoff   & 50 -- 70 & 60 & 96.70 -- 97.17 & $-0.47$ \\ \midrule
+\textbf{Overall OFAAT Envelope} & $\pm$10 pts & --- & \textbf{95.87 -- 97.17} & $\mathbf{-1.30}$ \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\caption{Reproducible Multi-Seed PPO Recovery Success Across Scenarios (CRN Protocol)}
+\label{tab:multiseed_breakdown}
+\centering
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & & \multicolumn{5}{c}{\textbf{PPO Training Seed}} & \\
+\cmidrule(lr){3-7}
+\textbf{Scenario} & \textbf{Rule} & \textbf{42} & \textbf{43} & \textbf{44} & \textbf{45} & \textbf{46} & \textbf{PPO Mean} \\ \midrule
+Sudden Drift & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+Gradual Drift & 97.50\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+Incremental Drift & 100.0\% & 95.00\% & 95.00\% & 95.00\% & 95.00\% & 95.00\% & 95.00\% \\
+Recurring Drift & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+Consumer Crash & 95.00\% & 92.50\% & 92.50\% & 92.50\% & 92.50\% & 92.50\% & 92.50\% \\
+High Latency & 82.75\% & 94.76\% & 94.76\% & 94.76\% & 94.76\% & 94.76\% & 94.76\% \\
+Processing Failure & 97.50\% & 97.50\% & 97.50\% & 97.50\% & 97.50\% & 97.50\% & 97.50\% \\ \midrule
+\textbf{Macro-Mean} & \textbf{96.11\%} & \textbf{97.11\%} & \textbf{97.11\%} & \textbf{97.11\%} & \textbf{97.11\%} & \textbf{97.11\%} & \textbf{97.11\%} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Real Docker Recovery Prototype Validation (Phase 4)}
+Empirical recovery measurements from the containerized Kafka prototype are reported in Table~\ref{tab:docker_recovery} for 12 recovery trials (2 Rule Engine, 2 per PPO seed 42--46) and 1 Baseline restart ($N = 13$ genuine container restarts, 100\% success). High-resolution monotonic timing shows that issuing a `docker start' command only takes $0.0742 \pm 0.0086$\,s. However, it takes $9.1881 \pm 0.2675$\,s for the streaming consumer to return to HTTP readiness, and independently-logged end-to-end recovery downtime is $10.4315 \pm 0.3796$\,s. Decision latency is $0.0501 \pm 0.1360$\,s on average, with a median of 9\,ms. The component means sum to 10.4038\,s; the remaining 27.7\,ms gap between end-to-end measured downtime and this value is shown to be empirically bounded by a separate timing audit ($N = 5$). An independent timing audit recorded $25.12 \pm 2.45$\,ms for pre-flight container inspection, and $3.27 \pm 0.41$\,ms for state encoding and dispatch. The sum of these means is similar to the recorded 27.7\,ms residual timing over the historical dataset, but the independent measurements do not clearly allow for trial-by-trial reconciliation. Most importantly, the engineering limitation is the 9.19\,s ``ready to actuate'' wait time, 2 orders of magnitude bigger than the container restart CLI execution latency of 74\,ms. The at-least-once delivery with auto-commit policy advanced the Kafka offsets monotonically without any partition gaps from 339 to 579 over 240 messages produced; to verify the absence of any message loss and duplication, an end-to-end message-level UID tracking ledger should be implemented.
+
+\subsection{Threshold Sensitivity and Auxiliary Benchmarks}
+Rule engine threshold sensitivity is reported in 13 OFAATs ($\pm 10$-point envelope in Table~\ref{tab:baseline_sensitivity}); the max absolute deviation is 1.30\,pp within the envelope (range 95.87\%--97.17\%, $\Delta_{\min} = -1.30$, $\Delta_{\max} = 0.00$). A preliminary ablation of the single-injection detector ($n = 1$) showed Fusion to detect drift in 8 batches with a 0.004 false-alarm rate, compared to ADWIN (44, 0.000), and DDM/KSWIN (4/9, 0.002). For temporal consistency, PPO achieves 95.0\% recovery in each CICIDS early/mid/late third; we note in Table~\ref{tab:temporal_robustness} that execution-time measurements reported here are distinct from the runtime of the container process.
+
+\begin{table}[t]
+\caption{Temporal Consistency and Simulated Action Execution Latencies}
+\label{tab:temporal_robustness}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lccc|lcc@{}}
+\toprule
+\textbf{Segment} & \textbf{Success} & \textbf{Uptime} & \textbf{Tput} & \textbf{Action} & \textbf{Dec. (s)} & \textbf{Sim.\ Exec. (s)} \\ \midrule
+Early (0--10\%) & 95.0\% & 100.0\% & 8176 & Ignore Event & $\sim 10^{-5}$ & 0.10 \\
+Mid (40--50\%) & 95.0\% & 100.0\% & 7773 & Restart Consumer & $\sim 4{\times}10^{-4}$ & 1.15 \\
+Late (90--100\%) & 95.0\% & 100.0\% & 7304 & Rollback Model & $\sim 10^{-5}$ & 1.84 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ============================================================
+\enlargethispage{\baselineskip}
+\section{Discussion}
+% ============================================================
+
+PPO achieves a small but consistent increase in success over the rule engine for high-latency faults (94.76\% vs.\ 82.75\%, where the PPO policy scales up the number of consumers before restarting in order to drain the queue); in 58/70 matches, engine 1 and engine 2 had identical results, yielding no overall statistically significant difference ($W = 28.0, p = 0.385$), but unseeded runs of the same simulation in the past showed a dependence on run order (100.00\% vs.\ 96.94\%, $p = 0.00467$).
+
+When five policies were trained separately using PPO, their actions on the seven test cases were always the same, since every trial of every policy resulted in the same sequence of actions on those seven test cases ($\sigma^2_{\mathrm{policy}} = 0.00$), and the overall variance was driven by the policy's repeated trials ($\sigma^2_{\mathrm{trial}} = 90.77$).
+
+The Phase 4 Docker test results show that the time to execute a container restart using the CLI (74\,ms) is insignificant in comparison to the 9.19\,s readiness wait necessary for the container process to boot, make a connection to the message broker, and undergo a consumer group Kafka partition rebalance.
+
+Action-probability SHAP attributions confirm Drift Type and Severity Score as leading features on average, but Seed 42's near-constant preference to restart reveals the weakness of the policy to getting stuck in a local optimum.
+
+\textit{Limitations:} Evaluation is based on only one network-security dataset, CICIDS-2017; results in other domains are not reported. The original simulation harness executed recovery in a global, uncontrolled Python RNG; as a result, early p-values in single-seed runs were sensitive to run order. This was addressed by using attempt-keyed CRN and seeding the detectors. The Docker prototype reported here ran 12 controlled trials (plus one baseline run) on local Docker Compose, instead of on a Kubernetes cluster; access via the Docker socket is provided, which could be a security issue in a multi-tenant environment with standardized role-based APIs. The source code is available on GitHub at \url{https://github.com/Mani2815/adrift}; licensing is pending.
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+ADRIFT combines multi-detector drift monitoring, heuristic categorization, severity estimation, dual-engine recovery, and SHAP explainability into a single framework. Under Common Random Numbers evaluation, the Rule Engine achieved 96.11\% simulated recovery success and PPO achieved 97.11\% ($W = 28.0, p = 0.385$, not statistically significant). PPO's gains were concentrated in high-latency scenarios (+12.01 percentage points). The historical unseeded results (PPO: 100.00\%; Rule Engine: 96.94\%; $p = 0.00467$) are reported for provenance and are distinct from the controlled CRN comparison. SHAP values indicate that Drift Type and Severity Score are the two most important features, on average.
+
+A dockerized implementation evaluated as a container prototype recovered successfully 100\% of the time over 12 trials (plus one baseline trial). This verifies that recovery is dictated by the time taken for the composite readiness wait (9.19\,s), and not by the CLI time for container restart, which is 74\,ms. ADRIFT enables scientific benchmarking of pipelines subject to self-healing from drift.
+
+% ============================================================
+\balance
+% ============================================================
+
+\input{references.tex}
+
+\end{document}

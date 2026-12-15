@@ -1,6 +1,37 @@
-# ADRIFT Reproducibility Document
+# Reproducing ADRIFT results
 
-This document outlines the exact execution parameters required to reproduce the empirical evaluation presented in the ADRIFT study.
+## Verify the paired result without retraining
+
+Use a clean checkout. The audit used Python 3.9 with NumPy 1.26.4, pandas 2.2.0, SciPy 1.13.1, Matplotlib 3.9.4, seaborn 0.13.2 and pytest 8.4.2. The requirements file contains both pinned versions and ranges.
+
+```sh
+python -m pip install -r requirements.txt
+shasum -a 256 -c docs/RESEARCH_SHA256SUMS
+python -m pytest -q tests/test_archived_crn.py
+python -m pytest -q -k 'not TestDockerIntegration'
+```
+
+The first test matches scenario and evaluation seed, checks event-stream fingerprints and recomputes the success rates and two-sided signed-rank test for run `20261012T230042Z`. An injected fault without a recovery trigger scores zero under the accepted paper's definition. All 140 archived trials have triggers. The [October manifest](docs/CAMERA_READY_RELEASE_MANIFEST.json) preserves the earlier definition and historical digests. Use the [audit](ADRIFT_REPOSITORY_AUDIT.md) for discrepancies.
+
+The optional manuscript preservation test uses the private historical `main.tex` in the parent directory or the path supplied in `ADRIFT_MANUSCRIPT`. The public [author manuscript](paper/) is a later revision. Run Docker integration tests only on a disposable stack because they restart the consumer.
+
+## Rebuild figures and explore earlier experiments
+
+From the repository root, run the scripts below. They write to the ignored `rendered/` directory.
+
+```sh
+for script in evaluation/figure_scripts/*.py; do python "$script"; done
+python evaluation/legacy_analysis/regen_mttr_figure.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python evaluation/legacy_analysis/run_mttr_rerun.py
+```
+
+The cross-seed plot reads the four highest-ranked features. Other plots cover historical comparisons, sensitivity, temporal segments and global SHAP. The temporal script reads the archived CSV, including its 96% late segment. Draft plots and rounded rule/PPO comparisons describe earlier experiments. The legacy MTTR rerun uses a separate directory per run because the old logger truncates its output. It disables simulated sleep and measures computation, so use the Docker data for operational timing.
+
+Historical reports preserve earlier paths and assumptions. Interpret `ADRIFT/` as the repository root and consult [legacy results](evaluation/results/legacy/) for relocated runs. The [compressed runtime files](evaluation/results/legacy/runtime/) span multiple sessions. Decompress with `gzip -dc` or read CSVs directly with pandas. Three logs omit machine-specific path prefixes. Draft figure folders distinguish source collections and imply no chronological ordering.
+
+## Original pipeline workflow
+
+Use a disposable checkout for the older commands below. Some write over tracked artifacts. Raw datasets and local service credentials must be supplied separately. The [dataset checksums](docs/DATASET_SHA256SUMS) identify 11 local raw and processed files. Run `shasum -a 256 -c docs/DATASET_SHA256SUMS` only after obtaining the inputs and preparing the corresponding files.
 
 ## Hardware Specifications
 - **Operating System**: macOS
@@ -8,7 +39,7 @@ This document outlines the exact execution parameters required to reproduce the 
 
 ## Software Versions & Dependencies
 - **Python**: 3.9+
-- See `requirements.txt` for exact package versions, including:
+- See `requirements.txt` for package requirements, including:
   - `stable-baselines3`
   - `river`
   - `pandas`
@@ -16,7 +47,7 @@ This document outlines the exact execution parameters required to reproduce the 
   - `seaborn`
 
 ## Configuration & Seeds
-All empirical evaluations and agent training utilize fixed random seeds to ensure deterministic execution unless explicitly assessing variance.
+Earlier simulations could draw recovery randomness from global state. Use the paired CRN run above for the primary comparison.
 - **Global Seed**: `42`
 - **Trial Seeds**: Increment by 1 per trial (e.g., `np.random.seed(trial)`)
 
